@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autonomous Driving to Incheon Airport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{
+  --navy:#1B3A5C; --blue:#2A6496; --band:#E3E9F1; --ink:#1E293B; --muted:#64748B;
+  --line:#E2E8F0; --bg:#F7F9FC; --card:#FFFFFF; --accent:#E4572E; --todo:#B45309; --todobg:#FEF3C7;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;padding-bottom:76px;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Segoe UI",system-ui,sans-serif;line-height:1.7}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* ---------- hero ---------- */
+.hero{padding:28px 0 8px}
+.hero .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 32px 22px}
+.eyebrow{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:500;letter-spacing:.04em;color:#475569;text-transform:uppercase}
+.bar{width:44px;height:4px;background:var(--navy);margin:16px 0 18px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.15;color:var(--navy);margin:0 0 10px;font-weight:700}
+.sub{color:#475569;font-size:16px;margin:0 0 16px}
+.team{font-size:15px;margin-bottom:18px}
+.team b{color:var(--navy)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:var(--navy);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
+.btn:hover{background:var(--blue)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+
+/* ---------- sticky route (스크롤하면 차가 이동) ---------- */
+.route{position:sticky;top:0;z-index:20;background:rgba(247,249,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.route .inner{max-width:1040px;margin:0 auto;padding:4px 20px 0}
+.route svg{display:block;width:100%;height:auto}
+.route .lbl{font-size:15px;fill:#475569;font-family:inherit}
+.route .lbl.on{fill:var(--navy);font-weight:700}
+.route .stop{fill:#fff;stroke:var(--blue);stroke-width:3}
+.route .stop.on{fill:var(--blue)}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(247,249,252,.97);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(15,31,51,.08);backdrop-filter:blur(8px)}
+.bottom-nav nav{display:flex;gap:4px;overflow-x:auto;max-width:1040px;margin:0 auto;padding:12px 20px;scrollbar-width:none}
+.bottom-nav nav::-webkit-scrollbar{display:none}
+.bottom-nav nav a{flex:none;font-size:15px;color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:999px}
+.bottom-nav nav a.on{background:var(--navy);color:#fff}
+#arrived{opacity:0;transition:opacity .3s}
+
+/* ---------- sections ---------- */
+section{padding:56px 0 8px;scroll-margin-top:150px}
+h2{font-size:26px;color:var(--navy);margin:0 0 6px;display:flex;align-items:center;gap:12px}
+h2 .n{font-size:13px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:2px 10px}
+.lead{color:var(--muted);margin:0 0 22px}
+h3{font-size:18px;color:var(--navy);margin:26px 0 8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.grid{display:grid;gap:16px}
+.grid>*{min-width:0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.stat b{display:block;font-size:30px;color:var(--navy);line-height:1.2}
+.stat span{font-size:14px;color:var(--muted)}
+.ph{background:repeating-linear-gradient(45deg,#EEF2F7,#EEF2F7 12px,#E6ECF3 12px,#E6ECF3 24px);border:1px dashed #B8C4D3;border-radius:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;padding:12px}
+.ph.wide{aspect-ratio:16/7}
+.ph.card{aspect-ratio:16/9}
+.ph.video{aspect-ratio:16/9;background:#0F1F33;border-color:#0F1F33;color:#94A3B8;flex-direction:column;gap:6px}
+.drive-video{display:block;width:100%;aspect-ratio:16/9;background:#0F1F33;border-radius:12px;object-fit:contain}
+.road-photo{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.highlight-photo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);border-radius:12px;background:#fff}
+.training-list{margin:0;padding-left:20px}
+.training-list li+li{margin-top:8px}
+.cap{font-size:13px;color:var(--muted);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--navy);font-weight:700;background:#F1F5F9}
+.tw{border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+code{font-family:inherit;font-size:.9em;background:#EEF2F7;padding:1px 6px;border-radius:5px}
+pre{background:#0F1F33;color:#E2E8F0;border-radius:12px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.6;margin:0}
+pre code{background:none;padding:0;color:inherit}
+.todo{background:var(--todobg);color:var(--todo);border-radius:5px;padding:0 6px;font-size:.9em;font-weight:500}
+.code-col{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.code-col b{color:var(--navy)}
+.code-col p{font-size:14px;color:var(--muted);margin:4px 0 10px}
+.prob{border-left:4px solid var(--blue);background:var(--card);border-radius:0 12px 12px 0;padding:14px 18px;margin-bottom:12px}
+.prob b{color:var(--navy)}
+footer{margin:64px 0 0;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (max-width:760px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .hero .card{padding:22px 18px}
+  .route .lbl{font-size:22px}
+  section{scroll-margin-top:120px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+ <div class="wrap">
+  <div class="card">
+   <div class="eyebrow"><span>Artificial Intelligence and Control for Autonomous Driving</span><span>2026</span></div>
+   <div class="bar"></div>
+   <h1>Autonomous Driving to<br>Incheon International Airport</h1>
+   <div class="team"><b>16조</b> · 성균관대학교 · 우정연 · 임태빈 · 정지아 · 최서원</div>
+   <div class="btns">
+    <!-- TODO: href에 실제 링크 넣기 -->
+    <a class="btn" href="https://github.com/jeongyeon0212/Autonomous-Driving-2026" target="_blank" rel="noopener">
+     <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+    <a class="btn" href="assets/team16-consulting.pptx" target="_blank" rel="noopener">
+     <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3v5h5"/></svg>Slides (PPTX)</a>
+    <a class="btn" href="https://huggingface.co/datasets/jia050904/incheon-airport" target="_blank" rel="noopener">
+     <svg viewBox="0 0 24 24"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3zm2 2.3V12c0 .6 2.4 2 6 2s6-1.4 6-2V8.3C16.5 9.4 14.4 10 12 10s-4.5-.6-6-1.7z"/></svg>Dataset</a>
+    <a class="btn" href="#video">
+     <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Video</a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- ================= STICKY ROUTE ================= -->
+<div class="route">
+ <div class="inner">
+  <svg viewBox="0 0 1000 150" aria-label="경로, 스크롤하면 차가 이동">
+   <path d="M40 100 H120 V60 H200 L250 100 H330 L380 44 H540 L590 80 H960" fill="none" stroke="var(--band)" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M40 100 H120 V60 H200 L250 100 H330 L380 44 H540 L590 80 H960" fill="none" stroke="var(--blue)" stroke-width="4" stroke-dasharray="12 9" stroke-linejoin="round"/>
+   <path id="done" d="M40 100 H120 V60 H200 L250 100 H330 L380 44 H540 L590 80 H960" fill="none" stroke="var(--navy)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+   <g id="stops"></g>
+   <circle cx="40" cy="100" r="9" fill="var(--blue)"/><circle cx="960" cy="80" r="9" fill="var(--blue)"/>
+   <g id="car">
+    <rect x="-17" y="-9" width="34" height="18" rx="6" fill="var(--accent)"/>
+    <rect x="2" y="-7" width="9" height="14" rx="2" fill="#fff" opacity=".85"/>
+    <rect x="-13" y="-7" width="6" height="14" rx="2" fill="#fff" opacity=".55"/>
+   </g>
+   <text id="arrived" x="960" y="40" text-anchor="end" font-size="18" font-weight="700" fill="var(--navy)">✈ 도착!</text>
+  </svg>
+ </div>
+</div>
+
+<div class="bottom-nav">
+ <nav id="toc" aria-label="페이지 목차">
+  <a href="#overview">개요</a><a href="#road">도로</a><a href="#traffic">일반 차량</a><a href="#mdp">Obs · Action · Reward</a>
+  <a href="#training">학습</a><a href="#dataset">데이터</a><a href="#video">주행 영상</a>
+ </nav>
+</div>
+
+<main class="wrap">
+
+<section id="overview">
+ <h2><span class="n">01</span>무엇을 만들었나</h2>
+ <p class="lead">하버파크호텔에서 인천공항 제1터미널까지 이어지는 실제 도로 환경을 SUMO로 구성하고, 도심 교차로부터 공항 진입로까지 다양한 주행 상황을 학습하는 자율주행 프로젝트입니다.</p>
+ <div class="grid g4">
+  <div class="stat"><b>4개</b><span>핵심 주행 구간</span></div>
+  <div class="stat"><b>31차원</b><span>Observation</span></div>
+  <div class="stat"><b>2차원</b><span>Action</span></div>
+  <div class="stat"><b>11개</b><span>상호작용 지점 S01–S11</span></div>
+ </div>
+</section>
+
+<section id="road">
+ <h2><span class="n">02</span>어떤 도로인가</h2>
+ <p class="lead">도심 생활도로, 다차로 간선도로와 대교, 공항 진입도로, 터미널 구간이 한 경로에 포함되어 신호 대응과 합류, 추월, 차로 선택을 함께 평가할 수 있습니다.</p>
+ <img class="road-photo" src="assets/route-overview.png" alt="하버파크호텔에서 인천공항 제1터미널까지의 전체 주행 경로">
+ <p class="cap">컨설팅 자료의 실제 주행 경로를 네 가지 도로 환경으로 구분했습니다.</p>
+
+ <h3>Highlights</h3>
+ <div class="grid g3">
+  <div><img class="highlight-photo" src="assets/highlight-city.png" alt="동인천 도심 생활도로 구간"><p class="cap">짧은 도로 구간과 교차로가 이어져 신호 대기와 회전 판단이 중요합니다.</p></div>
+  <div><img class="highlight-photo" src="assets/highlight-bridge.png" alt="중봉대로와 하늘대교 구간"><p class="cap">다차로 간선도로에서 추월과 차로 변경, 합류 상황을 다룹니다.</p></div>
+  <div><img class="highlight-photo" src="assets/highlight-terminal.png" alt="인천공항 제1터미널 구간"><p class="cap">터미널 진출 차로를 미리 선택하고 정차 차량 사이의 합류 간격을 판단합니다.</p></div>
+ </div>
+
+ <h3>구간별 특징</h3>
+ <div class="tw"><table>
+  <tr><th>구간</th><th>도로 구조</th><th>AV가 해야 할 판단</th></tr>
+  <tr><td>동인천</td><td>교통량이 많은 짧은 도로와 연속 교차로</td><td>신호 대기, 회전, 합류</td></tr>
+  <tr><td>중봉대로·하늘대교</td><td>다차로 간선도로와 대교</td><td>추월, 차로 변경, 고속 합류</td></tr>
+  <tr><td>영종도</td><td>공항 진입도로</td><td>목표 터미널 진출 차로의 사전 선택</td></tr>
+  <tr><td>인천공항 제1터미널</td><td>출발·도착·버스 진입로가 분리된 터미널 도로</td><td>정차 차량 대응, 합류 간격 판단과 양보</td></tr>
+ </table></div>
+</section>
+
+<section id="traffic">
+ <h2><span class="n">03</span>일반 차량 구성</h2>
+ <p class="lead">도심의 높은 교통량과 터미널 승하차 정차 차량을 포함하며, 주변 차량은 승용차·택시·버스·트럭으로 구분해 기록합니다.</p>
+ <div class="grid g3">
+  <div class="stat"><b>4종</b><span>승용·택시·버스·트럭</span></div>
+  <div class="stat"><b>도심 혼잡</b><span>동인천 출발 구간</span></div>
+  <div class="stat"><b>정차 차량</b><span>공항 터미널 승하차 구간</span></div>
+ </div>
+</section>
+
+<section id="mdp">
+ <h2><span class="n">04</span>Observation · Action · Reward</h2>
+ <div class="grid g3">
+  <div class="box"><h3 style="margin-top:0">Observation</h3><p style="margin:0">31차원 부분 관측. 차로, 제한속도, 주변 차 간격, 신호, 교차로 거리 등 AV가 실제로 확인할 수 있는 정보로 구성합니다.</p></div>
+  <div class="box"><h3 style="margin-top:0">Action</h3><p style="margin:0">2차원 연속 행동 [가감속, 차선변경]. 차선변경 값은 실제 명령 −1, 0, +1로 변환하고 적용 여부도 기록합니다.</p></div>
+  <div class="box"><h3 style="margin-top:0">Reward</h3><p style="margin:0">각 시점의 총 reward와 팀별 reward 항목을 함께 기록해 보상 구성요소를 분석할 수 있게 합니다.</p></div>
+ </div>
+</section>
+
+<section id="training">
+ <h2><span class="n">05</span>학습 방법</h2>
+ <div class="grid g2">
+  <div class="box"><h3 style="margin-top:0">환경과 목표</h3><p style="margin:0">GitHub README에 공개된 구성은 SUMO 기반 시뮬레이션입니다. 하버파크호텔에서 인천공항 제1터미널까지 충돌 없이 주행하는 정책 학습을 목표로 합니다.</p></div>
+  <div class="box"><h3 style="margin-top:0">상태와 행동</h3><p style="margin:0">정책은 31차원 부분 관측을 입력받아 가감속과 차선변경으로 이루어진 2차원 행동을 출력합니다. 차선변경 명령은 −1, 0, +1로 변환해 SUMO에 적용합니다.</p></div>
+  <div class="box"><h3 style="margin-top:0">에피소드 흐름</h3><ol class="training-list"><li>SUMO 환경과 출발 경로를 초기화합니다.</li><li>관측값으로 행동을 결정하고 시뮬레이터에 적용합니다.</li><li>reward와 충돌·도착·시간 제한 종료 여부를 저장합니다.</li><li>종료 시 환경을 재설정하고 다음 episode를 시작합니다.</li></ol></div>
+  <div class="box"><h3 style="margin-top:0">GitHub 공개 상태</h3><p style="margin:0">현재 저장소의 main 브랜치에는 프로젝트 설명 README와 .gitignore만 공개되어 있습니다. 사용 알고리즘, 총 학습 step, 하이퍼파라미터는 코드가 올라온 뒤 확정할 수 있습니다.</p></div>
+ </div>
+</section>
+
+<section id="dataset">
+ <h2><span class="n">06</span>데이터셋</h2>
+ <p class="lead">매 timestep마다 policy 입력, 원본 행동, 실제 적용 행동, reward, 종료 이벤트, SUMO 내부 상태와 다음 상태를 함께 저장합니다.</p>
+ <div class="tw"><table>
+  <tr><th>칼럼</th><th>단위</th><th>설명</th></tr>
+  <tr><td>observation / next_observation</td><td>31차원 벡터</td><td>현재 및 다음 시점에서 AV policy가 입력받는 부분 관측</td></tr>
+  <tr><td>action_raw / action.lane_change</td><td>2차원 벡터 / 정수</td><td>가감속·차선변경 원본 출력과 −1, 0, +1로 변환한 실제 명령</td></tr>
+  <tr><td>reward / terminated / truncated</td><td>실수 / Boolean</td><td>보상, 충돌·도착에 의한 종료, 최대 step에 따른 시간 제한 종료</td></tr>
+  <tr><td>state / detected_vehicles</td><td>Dictionary / List</td><td>SUMO 내부 상태와 관측 시점에 감지된 주변 차량 정보</td></tr>
+  <tr><td>team.*</td><td>혼합</td><td>구간·신호·차로·TTC·우선권·필요 차로 변경 수와 reward 세부 항목</td></tr>
+ </table></div>
+ <h3>다운로드</h3>
+ <p><a href="https://huggingface.co/datasets/jia050904/incheon-airport" target="_blank" rel="noopener">Hugging Face에서 데이터셋 보기</a></p>
+</section>
+
+<section id="video">
+ <h2><span class="n">07</span>시뮬레이션 주행 영상</h2>
+ <video class="drive-video" controls preload="metadata">
+  <source src="assets/last-drive.mp4" type="video/mp4">
+  브라우저가 MP4 동영상 재생을 지원하지 않습니다.
+ </video>
+</section>
+
+<footer>16조 · 「자율주행 인공지능 및 제어」 2026</footer>
+</main>
+
+<script>
+(function(){
+  var done=document.getElementById('done'), car=document.getElementById('car'),
+      arrived=document.getElementById('arrived'), stopsG=document.getElementById('stops');
+  var L=done.getTotalLength();
+  done.style.strokeDasharray=L; done.style.strokeDashoffset=L;
+  // 경로 위 정류장: [경로 비율(0~1), 이름, 라벨 위(1)/아래(-1)] — 이름만 바꾸면 됨
+  var STOPS=[[0,'하버파크호텔',-1],[0.17,'송림오거리',1],[0.36,'북항 고가',-1],
+             [0.55,'청라하늘대교',1],[0.8,'영종도',1],[1,'인천공항 T1',-1]];
+  var NS='http://www.w3.org/2000/svg', marks=[];
+  STOPS.forEach(function(s,i){
+    var p=done.getPointAtLength(s[0]*L), c=null, t=document.createElementNS(NS,'text'), last=i==STOPS.length-1;
+    if(i>0&&!last){c=document.createElementNS(NS,'circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',7);c.setAttribute('class','stop');stopsG.appendChild(c);}
+    t.textContent=s[1]; t.setAttribute('class','lbl');
+    t.setAttribute('x', i==0?p.x-20:last?p.x+20:p.x);
+    t.setAttribute('text-anchor', i==0?'start':last?'end':'middle');
+    t.setAttribute('y', s[2]<0 ? p.y+36 : p.y-22);
+    stopsG.appendChild(t); marks.push({c:c,t:t,f:s[0]});
+  });
+  var links=[].slice.call(document.querySelectorAll('#toc a')),
+      secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function update(){
+    var max=document.documentElement.scrollHeight-innerHeight;
+    var f=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+    var d=f*L, p=done.getPointAtLength(d), q=done.getPointAtLength(Math.min(L,d+1)), r=done.getPointAtLength(Math.max(0,d-1));
+    car.setAttribute('transform','translate('+p.x+','+p.y+') rotate('+Math.atan2(q.y-r.y,q.x-r.x)*180/Math.PI+')');
+    done.style.strokeDashoffset=L-d;
+    marks.forEach(function(m){var on=f>=m.f-0.001; if(m.c)m.c.classList.toggle('on',on); m.t.classList.toggle('on',on);});
+    arrived.style.opacity=f>0.985?1:0;
+    var cur=0; secs.forEach(function(s,i){ if(s.getBoundingClientRect().top<innerHeight*0.4) cur=i; });
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  addEventListener('scroll',update,{passive:true}); addEventListener('resize',update); update();
+})();
+</script>
+</body>
+</html>
