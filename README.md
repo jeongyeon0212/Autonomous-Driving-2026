@@ -324,7 +324,7 @@ SUMO 및 Python 환경이 필요하다. Python 3.12 64bit는 권장 예시이며
 ```powershell
  git clone https://github.com/jeongyeon0212/Autonomous-Driving-2026.git
  cd Autonomous-Driving-2026
- Expand-Archive .\SkyBridge_Short_release.zip -DestinationPath .
+ Expand-Archive .\final_project.zip -DestinationPath .
  cd .\SkyBridge_Short_release
  python -m venv .venv
  .\.venv\Scripts\python.exe -m pip install --upgrade pip
@@ -344,6 +344,32 @@ sumo --version
 `requirements.txt`에는 gymnasium, numpy, tensorboard, torch가 정의되어 있다. Windows에서 `shm.dll` / WinError 126이 발생하는 경우 [Microsoft Visual C++ Redistributable x64](https://aka.ms/vc14/vc_redist.x64.exe) 설치 또는 복구 및 PyTorch 설치 상태를 확인한다. 데이터 수집은 CPU 추론으로 구현되어 있으며 GPU 학습용 PyTorch 환경과 구분할 수 있다.
 
 ### 10.2 기본 평가 재현
+#### macOS 환경 구성 (Apple Silicon)
+
+macOS에서는 [SUMO 공식 설치 패키지](https://sumo.dlr.de/docs/Downloads.php)를 사용하여 SUMO를 설치할 수 있다.
+
+압축 해제 후 `requirements.txt`가 위치한 디렉터리에서 다음 명령을 실행한다.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+`SUMO_HOME`은 실제 SUMO 설치 경로에 맞게 설정한다.
+
+```bash
+export SUMO_HOME="/path/to/sumo"
+export PATH="$SUMO_HOME/bin:$PATH"
+export PYTHONPATH="$SUMO_HOME/tools:$PYTHONPATH"
+
+sumo --version
+python -c "import torch, gymnasium, numpy"
+python -c "import traci; print('TraCI OK')"
+```
+
+macOS에서는 PowerShell의 `$env:` 대신 `export`를 사용한다. CUDA를 사용할 수 없는 환경에서는 CPU 기반 추론 및 데이터 수집을 권장한다.
 
 ```powershell
 $env:DONGINCHEON_OBS_VERSION = 'v5'
